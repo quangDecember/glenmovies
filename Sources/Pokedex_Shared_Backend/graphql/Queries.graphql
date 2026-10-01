@@ -1,0 +1,42 @@
+query PokemonList($limit: Int!, $offset: Int!, $spritePath: String!) {
+  pokemon_v2_pokemon(limit: $limit, offset: $offset) {
+    id
+    name
+    pokemon_v2_pokemonsprites {
+      sprites(path: $spritePath)
+    }
+  }
+}
+
+query PokemonDetail($id: Int!, $spritePath: String!) {
+  pokemon_v2_pokemon(where: {id: {_eq: $id}}) {
+    id
+    name
+    weight
+    pokemon_species_id
+    pokemon_v2_pokemonmoves(distinct_on: move_id) {
+      move_id
+      id
+      pokemon_v2_move {
+        name
+      }
+    }
+    pokemon_v2_pokemonsprites {
+      sprites(path: $spritePath)
+    }
+    pokemon_v2_pokemonabilities {
+      ability_id
+      pokemon_v2_ability {
+        name
+      }
+    }
+    pokemon_v2_pokemonstats {
+      stat_id
+      base_stat
+      effort
+      pokemon_v2_stat {
+        name
+      }
+    }
+  }
+}

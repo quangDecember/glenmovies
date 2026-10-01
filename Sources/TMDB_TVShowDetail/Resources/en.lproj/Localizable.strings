@@ -1,0 +1,41 @@
+//
+//  Localizable.strings
+//  everythingclient
+//
+//  Created by Quang on 2025-06-04.
+//
+
+// TVShowDetailView
+"tvshow.detail.error" = "Error: %@";
+"tvshow.detail.loading" = "Loading TV Show Details...";
+
+// TVShowDetailLoadedView
+"tvshow.detail.overview" = "Overview";
+"tvshow.detail.genres" = "Genres";
+"tvshow.detail.created_by" = "Created by";
+"tvshow.detail.details" = "Details";
+"tvshow.detail.number_of_seasons" = "Number of seasons: %d";
+"tvshow.detail.number_of_episodes" = "Number of episodes: %d";
+"tvshow.detail.first_air_date" = "First air date: %@";
+"tvshow.detail.last_air_date" = "Last air date: %@";
+"tvshow.detail.status" = "Status: %@";
+"tvshow.detail.average_vote" = "%.1f (%d votes)";
+"tvshow.detail.seasons" = "Seasons";
+"tvshow.detail.tba" = "TBA";
+"tvshow.detail.similar_headline" = "Similar";
+// ErrorStateView
+"tvshow.detail.something_went_wrong" = "Something went wrong";
+"tvshow.detail.try_again" = "Try Again";
+
+// SeasonCardView
+"tvshow.detail.episodes_count" = "%d episodes";
+
+// TVShowWatchProvidersSection
+"tvshow.detail.where_to_watch" = "Where to Watch";
+"tvshow.detail.loading_watch_providers" = "Loading watch providers...";
+"tvshow.detail.no_watch_providers" = "No watch providers available";
+"tvshow.detail.watch_providers_error" = "Error: %@";
+"tvshow.detail.streaming" = "Streaming";
+"tvshow.detail.free" = "Free";
+"tvshow.detail.rent" = "Rent";
+"tvshow.detail.buy" = "Buy";

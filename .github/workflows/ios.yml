@@ -1,0 +1,48 @@
+name: iOS starter workflow
+
+on:
+  push:
+    branches: [ "main", "dev", "cicd" ]
+  pull_request:
+    branches: [ "main", "dev", "cicd" ]
+  workflow_dispatch:
+jobs:
+  build:
+    name: Build and Test default scheme using any available iPhone simulator
+    runs-on: xcode-27
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Select latest Xcode
+        run: |
+          chmod +x ./.github/scripts/select_xcode.sh
+          ./.github/scripts/select_xcode.sh
+      - name: Install Metal toolchain
+        run: |
+          chmod +x ./.github/scripts/install_metal_toolchain.sh
+          ./.github/scripts/install_metal_toolchain.sh
+      - name: Check environment
+        run: |
+          swift --version
+          xcodebuild -version
+          xcrun xctrace list devices 2>&1
+      - name: Configure Xcode
+        run: |
+          chmod +x ./.github/scripts/configure_xcode.sh
+          ./.github/scripts/configure_xcode.sh
+      - name: Set up secrets in xcconfig
+        run: |
+          echo "TMDB_API_KEY=${{ secrets.API_KEY }}" >> Rebuild/Rebuild/Build.xcconfig
+          echo "PRODUCT_BUNDLE_IDENTIFIER=com.openmangosteen.everythingclient" >> Rebuild/Rebuild/Build.xcconfig
+      - name: Set Default Scheme
+        run: |
+          chmod +x ./.github/scripts/set_scheme.sh
+          ./.github/scripts/set_scheme.sh
+      - name: Build
+        env:
+          scheme: ${{ 'default' }}
+          platform: ${{ 'iOS Simulator' }}
+        run: |
+          chmod +x ./.github/scripts/build.sh
+          ./.github/scripts/build.sh

@@ -1,0 +1,22 @@
+.DS_Store
+*.xcuserdatad
+.build
+DerivedData
+.DerivedData
+.output
+coverage_report.txt
+Sources/Pokedex_Shared_GraphQL/GraphQL
+apollo-ios-cli
+**/.DerivedData/
+Rebuild/Rebuild/GoogleService-Info.plist
+.llm
+Rebuild/Rebuild/Build.xcconfig
+
+# fastlane
+fastlane/screenshots
+fastlane/report.xml
+fastlane/test_output
+vendor/bundle
+
+# Local-only TMDB key for DEBUG previews (see DebugPreviewKeyLoader)
+Sources/TMDB_Shared_Backend/Preview/DebugPreview.swift

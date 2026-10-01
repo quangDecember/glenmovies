@@ -1,0 +1,20 @@
+/* 
+  Localizable.strings
+  everythingclient
+
+  Created by Quang on 2024-09-30.
+  
+*/
+
+"playing_loading" = "Loading...";
+"playing_title" = "Now Playing";
+"feed_now_playing" = "Now Playing";
+"feed_popular" = "Popular";
+"feed_top_rated" = "Top Rated";
+"feed_upcoming" = "Upcoming";
+"feed_on_the_air" = "On the Air";
+"feed_airing_today" = "Airing Today";
+"feed_section_movies" = "Movies";
+"feed_section_tv" = "TV Shows";
+"feed_select_item" = "Select a title";
+"feed_select_item_prompt" = "Choose a movie or TV show to see details.";

@@ -1,0 +1,48 @@
+# xcstrings is not supported yet by swiftgen, 
+# please wait for this to be merged https://github.com/SwiftGen/SwiftGen/pull/1124
+strings:
+  - inputs: Sources/TMDB_MovieDetail/Resources/en.lproj/Localizable.strings
+    outputs:
+      - templateName: structured-swift5
+        params:
+          publicAccess: true
+          enumName: L10n
+        output: Sources/TMDB_MovieDetail/generated/Strings.swift
+  
+  - inputs: Sources/TMDB_Feed/Resources/en.lproj/Localizable.strings
+    outputs:
+      - templateName: structured-swift5
+        params:
+          publicAccess: true
+          enumName: L10n
+        output: Sources/TMDB_Feed/generated/Strings.swift
+  - inputs: Sources/TMDB_Search/Resources/en.lproj/Localizable.strings
+    outputs:
+      - templateName: structured-swift5
+        params:
+          publicAccess: true
+          enumName: L10n
+        output: Sources/TMDB_Search/generated/Strings.swift
+  - inputs: Sources/TMDB_Shared_UI/Resources/en.lproj/Localizable.strings
+    outputs:
+      - templateName: structured-swift5
+        params:
+          publicAccess: true
+          enumName: L10n
+        output: Sources/TMDB_Shared_UI/generated/Strings.swift
+  - inputs: Sources/TMDB_TVShowDetail/Resources/en.lproj/Localizable.strings
+    outputs:
+      - templateName: structured-swift5
+        params:
+          publicAccess: true
+          enumName: L10n
+        output: Sources/TMDB_TVShowDetail/generated/Strings.swift
+
+fonts:
+  - inputs: Sources/Shared_UI_Support/Resources/pixelmix.ttf
+    outputs:
+      - templateName: swift5
+        params:
+          publicAccess: true
+          enumName: FontFamily
+        output: Sources/Shared_UI_Support/generated/Fonts.swift
