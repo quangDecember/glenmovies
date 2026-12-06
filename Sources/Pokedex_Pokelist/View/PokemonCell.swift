@@ -82,7 +82,7 @@ class PokemonCell: UICollectionViewCell {
                 case let .success(value):
                     let downloadedImage = value.image
                     // Compute average color from the downloaded image
-                    let avgColor = downloadedImage.dominantColor ?? .blue
+                    let avgColor = downloadedImage.averageColor() ?? .blue
                     // Update the cell's background color on the main thread
 
                     self.contentView.backgroundColor = avgColor

@@ -14,11 +14,7 @@ struct Movie: Equatable {
     let releaseDate: Date?
     var isFavorite: Bool = false
 
-    static let dateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
-    }()
+    static let dateFormatter = DateFormatter.tmdbDate
 
 // swiftlint:disable all
 #if DEBUG
@@ -101,10 +97,7 @@ extension Movie: ItemDisplayable {
     }
 
     func getReleaseDate() -> String? {
-        guard let releaseDate = releaseDate else { return nil }
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        return formatter.string(from: releaseDate)
+        releaseDate?.formatted(date: .abbreviated, time: .omitted)
     }
 
     func getRating() -> Float? {

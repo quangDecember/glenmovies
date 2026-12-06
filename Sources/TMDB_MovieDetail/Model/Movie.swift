@@ -1,4 +1,5 @@
 import Foundation
+import TMDB_Shared_Backend
 
 public struct Movie: Codable, Identifiable {
     public let id: Int
@@ -21,11 +22,7 @@ public struct Movie: Codable, Identifiable {
         return Movie.dateFormatter.date(from: releaseDate ?? "")
     }
 
-    static let dateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyy-MM-dd"
-        return formatter
-    }()
+    static let dateFormatter = DateFormatter.tmdbDate
 
     let genres: [Genre]?
     let runtime: Int?

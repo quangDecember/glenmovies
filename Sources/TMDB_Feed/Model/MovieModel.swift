@@ -28,11 +28,7 @@ public struct Movie: Codable, Identifiable {
         return Movie.dateFormatter.date(from: releaseDate)
     }
 
-    public static let dateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
-    }()
+    public static let dateFormatter = DateFormatter.tmdbDate
 
     public let genres: [Genre]?
     public let video: Bool?
