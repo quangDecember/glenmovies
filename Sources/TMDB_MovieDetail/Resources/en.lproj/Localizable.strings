@@ -62,3 +62,7 @@
 // Pokédex
 "pokedex_open" = "Open Pokédex";
 "pokedex_title" = "Pokédex";
+
+// MoviePodcastReviewSection
+"podcast_review_section_title" = "IGN Review";
+"podcast_review_loading" = "Looking for IGN's review...";

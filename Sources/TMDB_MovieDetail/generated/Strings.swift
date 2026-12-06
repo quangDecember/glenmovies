@@ -86,6 +86,10 @@ public enum L10n {
   public static func plexWatchedProgressFormat(_ p1: Int, _ p2: Any) -> String {
     return L10n.tr("Localizable", "plex_watched_progress_format", p1, String(describing: p2), fallback: "%d%% watched • %@")
   }
+  /// Looking for IGN's review...
+  public static let podcastReviewLoading = L10n.tr("Localizable", "podcast_review_loading", fallback: "Looking for IGN's review...")
+  /// IGN Review
+  public static let podcastReviewSectionTitle = L10n.tr("Localizable", "podcast_review_section_title", fallback: "IGN Review")
   /// Open Pokédex
   public static let pokedexOpen = L10n.tr("Localizable", "pokedex_open", fallback: "Open Pokédex")
   /// Pokédex

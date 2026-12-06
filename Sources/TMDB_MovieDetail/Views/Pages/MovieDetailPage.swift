@@ -14,6 +14,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
     @StateObject var ostViewModel: MovieOSTViewModel
     @StateObject var jellyfinViewModel: MovieJellyfinViewModel
     @StateObject var plexViewModel: MoviePlexViewModel
+    @StateObject var podcastReviewViewModel: MoviePodcastReviewViewModel
     let apiService: TMDBAPIService
     let discoverMovieByKeywordRouteBuilder: (Int) -> Route
     let personRouteBuilder: ((Int) -> Route)?
@@ -36,6 +37,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
             ostViewModel: MovieOSTViewModel(),
             jellyfinViewModel: MovieJellyfinViewModel(),
             plexViewModel: MoviePlexViewModel(),
+            podcastReviewViewModel: MoviePodcastReviewViewModel(),
             discoverMovieByKeywordRouteBuilder: discoverMovieByKeywordRouteBuilder,
             personRouteBuilder: personRouteBuilder,
             photoSlidesRouteBuilder: photoSlidesRouteBuilder,
@@ -68,6 +70,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
          ostViewModel: MovieOSTViewModel,
          jellyfinViewModel: MovieJellyfinViewModel,
          plexViewModel: MoviePlexViewModel,
+         podcastReviewViewModel: MoviePodcastReviewViewModel,
          discoverMovieByKeywordRouteBuilder: @escaping (Int) -> Route,
          personRouteBuilder: ((Int) -> Route)? = nil,
          photoSlidesRouteBuilder: (([String], Int) -> Route)? = nil,
@@ -80,6 +83,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
         _ostViewModel = StateObject(wrappedValue: ostViewModel)
         _jellyfinViewModel = StateObject(wrappedValue: jellyfinViewModel)
         _plexViewModel = StateObject(wrappedValue: plexViewModel)
+        _podcastReviewViewModel = StateObject(wrappedValue: podcastReviewViewModel)
         self.discoverMovieByKeywordRouteBuilder = discoverMovieByKeywordRouteBuilder
         self.personRouteBuilder = personRouteBuilder
         self.photoSlidesRouteBuilder = photoSlidesRouteBuilder
@@ -146,6 +150,11 @@ public struct MovieDetailPage<Route: Hashable>: View {
                     jellyfinViewModel: jellyfinViewModel,
                     plexViewModel: plexViewModel
                 )
+                if podcastReviewViewModel.isVisible {
+                    Section {
+                        MoviePodcastReviewSection(podcastReviewViewModel: podcastReviewViewModel)
+                    }
+                }
             }
             .listStyle(PlainListStyle())
             .modifier(MovieDetailPageTitle(title: displayedMovie.userTitle))
@@ -171,6 +180,15 @@ public struct MovieDetailPage<Route: Hashable>: View {
         }
         .task(id: MoviePlexQuery(title: displayedMovie.userTitle, year: displayedYear)) {
             await plexViewModel.reload(title: displayedMovie.userTitle, year: displayedYear)
+        }
+        // IGN titles its episodes in English, which is TMDB's `title` (the detail request asks for no other
+        // language); `userTitle` is the original-language one.
+        .task(id: displayedMovie.title) {
+            await podcastReviewViewModel.load(title: displayedMovie.title, releaseDate: displayedMovie.releaseDateFormatted)
+        }
+        // Leaving the page, or pushing another one on top, shouldn't leave the review talking in the background.
+        .onDisappear {
+            podcastReviewViewModel.player.pause()
         }
     }
 
