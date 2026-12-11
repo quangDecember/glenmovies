@@ -8,7 +8,8 @@ public enum RSSParserError: Error, Equatable, Sendable {
     case missingChannel
 }
 
-/// Parses RSS 2.0 with the iTunes podcast and `content:encoded` extensions. Atom and RSS 1.0 are not supported.
+/// Parses RSS 2.0 with the iTunes podcast, `content:encoded`, `dc:creator` and `media:thumbnail` extensions.
+/// Atom and RSS 1.0 are not supported.
 public struct RSSParser: Sendable {
     /// Creates a parser; it holds no state, so one can be shared.
     public init() {}
@@ -41,6 +42,8 @@ private final class RSSParserDelegate: NSObject, XMLParserDelegate {
     private static let prefixes = [
         "http://www.itunes.com/dtds/podcast-1.0.dtd": "itunes",
         "http://purl.org/rss/1.0/modules/content/": "content",
+        "http://purl.org/dc/elements/1.1/": "dc",
+        "http://search.yahoo.com/mrss/": "media",
     ]
 
     private(set) var channel: [String: String]?
@@ -109,12 +112,14 @@ private final class RSSParserDelegate: NSObject, XMLParserDelegate {
             guid: fields["guid"],
             title: fields["title"] ?? fields["itunes:title"] ?? "",
             link: fields.url("link"),
+            author: fields["dc:creator"] ?? fields["itunes:author"],
             description: fields["description"],
             summary: fields["itunes:summary"],
             contentEncoded: fields["content:encoded"],
             publishedAt: fields["pubDate"].flatMap(date),
             duration: fields["itunes:duration"].flatMap(Self.duration),
-            imageURL: fields.url("itunes:image@href"),
+            // MRSS puts the thumbnail in `url`; IGN writes it as the element's text.
+            imageURL: fields.url("itunes:image@href") ?? fields.url("media:thumbnail@url") ?? fields.url("media:thumbnail"),
             enclosure: fields.url("enclosure@url").map {
                 RSSEnclosure(url: $0, type: fields["enclosure@type"], length: fields["enclosure@length"].flatMap { Int($0) })
             }

@@ -12,6 +12,11 @@ func ignFixtureFeed() throws -> RSSFeed {
     try RSSParser().parse(ignFixtureData())
 }
 
+/// A trimmed copy of IGN's written reviews feed: three film reviews and a TV recap, each with a critic and a thumbnail.
+func ignReviewsFixtureFeed() throws -> RSSFeed {
+    try RSSParser().parse(Data(contentsOf: #require(Bundle.module.url(forResource: "ign-reviews", withExtension: "xml"))))
+}
+
 /// A minimal RSS 2.0 document with one item made of `item`'s XML.
 func parseFeed(channel: String = "", item: String) throws -> RSSFeed {
     try RSSParser().parse(Data("""

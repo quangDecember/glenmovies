@@ -41,6 +41,8 @@ public struct RSSItem: Identifiable, Hashable, Sendable {
     public let title: String
     /// `<link>`.
     public let link: URL?
+    /// `<dc:creator>`, falling back to `<itunes:author>`: the critic of an article, the host of an episode.
+    public let author: String?
     /// `<description>`.
     public let description: String?
     /// `<itunes:summary>`.
@@ -51,7 +53,7 @@ public struct RSSItem: Identifiable, Hashable, Sendable {
     public let publishedAt: Date?
     /// `<itunes:duration>` in seconds, whether the feed wrote seconds, `mm:ss` or `hh:mm:ss`.
     public let duration: TimeInterval?
-    /// `<itunes:image href>`; most items rely on the channel image instead.
+    /// `<itunes:image href>`, falling back to `<media:thumbnail>`; most podcast items rely on the channel image instead.
     public let imageURL: URL?
     /// `<enclosure>`: the media file.
     public let enclosure: RSSEnclosure?
@@ -66,6 +68,7 @@ public struct RSSItem: Identifiable, Hashable, Sendable {
         guid: String? = nil,
         title: String,
         link: URL? = nil,
+        author: String? = nil,
         description: String? = nil,
         summary: String? = nil,
         contentEncoded: String? = nil,
@@ -77,6 +80,7 @@ public struct RSSItem: Identifiable, Hashable, Sendable {
         self.guid = guid
         self.title = title
         self.link = link
+        self.author = author
         self.description = description
         self.summary = summary
         self.contentEncoded = contentEncoded
