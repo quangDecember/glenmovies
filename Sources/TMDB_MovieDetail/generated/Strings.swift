@@ -10,6 +10,14 @@ import Foundation
 // swiftlint:disable explicit_type_interface function_parameter_count identifier_name line_length
 // swiftlint:disable nesting type_body_length type_name vertical_whitespace_opening_braces
 public enum L10n {
+  ///  · 
+  public static let articleReviewDetailsSeparator = L10n.tr("Localizable", "article_review_details_separator", fallback: " · ")
+  /// Looking for written reviews...
+  public static let articleReviewLoading = L10n.tr("Localizable", "article_review_loading", fallback: "Looking for written reviews...")
+  /// Opens the review in your browser.
+  public static let articleReviewOpenHint = L10n.tr("Localizable", "article_review_open_hint", fallback: "Opens the review in your browser.")
+  /// Written Reviews
+  public static let articleReviewSectionTitle = L10n.tr("Localizable", "article_review_section_title", fallback: "Written Reviews")
   /// Couldn't load cast & crew
   public static let castLoadFailed = L10n.tr("Localizable", "cast_load_failed", fallback: "Couldn't load cast & crew")
   /// Cast

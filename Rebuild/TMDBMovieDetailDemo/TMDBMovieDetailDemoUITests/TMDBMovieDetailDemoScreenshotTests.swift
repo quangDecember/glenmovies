@@ -41,6 +41,18 @@ final class TMDBMovieDetailDemoScreenshotTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Pokémon Detective Pikachu"].waitForExistence(timeout: 5), "Swiping did not move to the next movie")
         captureScreen(named: "04_movie_detail_pager_swiped")
     }
+
+    /// The `articleReview` catalog case: IGN's written review card, seeded so it never needs the feed.
+    @MainActor
+    func testArticleReviewSection() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["articleReview"].tap()
+
+        XCTAssertTrue(app.staticTexts["movieDetail.articleReview.section"].waitForExistence(timeout: 10), "The section never showed")
+        XCTAssertTrue(app.descendants(matching: .any)["movieDetail.articleReview.card"].waitForExistence(timeout: 5), "The review card is missing")
+        captureScreen(named: "05_movie_detail_article_review")
+    }
 }
 
 extension XCTestCase {

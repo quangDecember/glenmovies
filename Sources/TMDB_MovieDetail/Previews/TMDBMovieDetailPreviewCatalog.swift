@@ -25,6 +25,9 @@ public enum TMDBMovieDetailPreviewCatalog: String, CaseIterable, Identifiable {
     case podcastReview
     case podcastReviewLoading
     case podcastReviewError
+    case articleReview
+    case articleReviewLoading
+    case articleReviewError
     case plexSection
     case serverSection
     case serverSectionPlexOnly
@@ -79,6 +82,12 @@ public enum TMDBMovieDetailPreviewCatalog: String, CaseIterable, Identifiable {
                     MoviePodcastReviewSection(podcastReviewViewModel: podcastReviewViewModel)
                 }
             }
+        case .articleReview, .articleReviewLoading, .articleReviewError:
+            List {
+                Section {
+                    MovieArticleReviewSection(articleReviewViewModel: articleReviewViewModel)
+                }
+            }
         default:
             staticView
         }
@@ -127,6 +136,15 @@ public enum TMDBMovieDetailPreviewCatalog: String, CaseIterable, Identifiable {
         default: Self.podcastReviewViewModel(.found(Self.sampleReview))
         }
     }
+
+    @MainActor
+    private var articleReviewViewModel: MovieArticleReviewViewModel {
+        switch self {
+        case .articleReviewLoading: Self.articleReviewViewModel(.loading)
+        case .articleReviewError: Self.articleReviewViewModel(.error("The Internet connection appears to be offline."))
+        default: Self.articleReviewViewModel(.found(Self.sampleArticle))
+        }
+    }
 }
 
 private extension TMDBMovieDetailPreviewCatalog {
@@ -150,6 +168,7 @@ private extension TMDBMovieDetailPreviewCatalog {
             jellyfinViewModel: jellyfinViewModel(title: exampleMovieDetail.userTitle),
             plexViewModel: plexViewModel(title: exampleMovieDetail.userTitle),
             podcastReviewViewModel: podcastReviewViewModel(.found(sampleReview)),
+            articleReviewViewModel: articleReviewViewModel(.found(sampleArticle)),
             discoverMovieByKeywordRouteBuilder: { _ in 1 },
             photoSlidesRouteBuilder: { _, index in index },
             pokedexRouteBuilder: { 2 }
@@ -268,6 +287,34 @@ private extension TMDBMovieDetailPreviewCatalog {
         sampleReviewFeed.episodes[0]
     }
 
+    /// A written review section in `state`.
+    @MainActor
+    static func articleReviewViewModel(_ state: MovieArticleReviewState) -> MovieArticleReviewViewModel {
+        let viewModel = MovieArticleReviewViewModel(feedProvider: PreviewRSSFeedProvider())
+        viewModel.state = state
+        return viewModel
+    }
+
+    /// IGN's written reviews feed as previews see it: one review, of the sample movie, so the page finds it
+    /// without downloading.
+    static let sampleArticleFeed = RSSFeed(
+        title: "IGN Reviews",
+        items: [
+            RSSItem(
+                guid: "preview-paddington-in-peru-article",
+                title: "Paddington in Peru Review",
+                link: URL(string: "https://www.ign.com/articles/paddington-in-peru-review"),
+                author: "IGN",
+                description: "IGN's written review of Paddington in Peru.",
+                publishedAt: Date(timeIntervalSince1970: 1_731_024_000)
+            ),
+        ]
+    )
+
+    static var sampleArticle: ReviewArticle {
+        sampleArticleFeed.articles[0]
+    }
+
     static var sampleKeywords: [Keyword] {
         [
             Keyword(id: 613, name: "new year's eve"),
@@ -296,10 +343,10 @@ private extension TMDBMovieDetailPreviewCatalog {
     }
 }
 
-/// Answers every request with the sample feed, so previews never reach IGN.
+/// Answers with the sample feeds, so previews never reach IGN.
 private struct PreviewRSSFeedProvider: RSSFeedProviding {
-    func feed(at _: URL) async throws -> RSSFeed {
-        TMDBMovieDetailPreviewCatalog.sampleReviewFeed
+    func feed(at url: URL) async throws -> RSSFeed {
+        url == ReviewFeed.ign ? TMDBMovieDetailPreviewCatalog.sampleArticleFeed : TMDBMovieDetailPreviewCatalog.sampleReviewFeed
     }
 }
 
