@@ -53,6 +53,22 @@ final class TMDBMovieDetailDemoScreenshotTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["movieDetail.articleReview.card"].waitForExistence(timeout: 5), "The review card is missing")
         captureScreen(named: "05_movie_detail_article_review")
     }
+
+    /// The `articleReviewTwoSources` catalog case: IGN's and /Film's reviews in the horizontal carousel.
+    @MainActor
+    func testArticleReviewTwoSourcesCarousel() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["articleReviewTwoSources"].tap()
+
+        let carousel = app.scrollViews["movieDetail.articleReview.carousel"]
+        XCTAssertTrue(carousel.waitForExistence(timeout: 10), "The carousel never showed")
+        XCTAssertEqual(carousel.descendants(matching: .any).matching(identifier: "movieDetail.articleReview.card").count, 2)
+        captureScreen(named: "06_movie_detail_article_review_two_sources")
+
+        carousel.swipeLeft()
+        captureScreen(named: "07_movie_detail_article_review_two_sources_swiped")
+    }
 }
 
 extension XCTestCase {

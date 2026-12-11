@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The movie's written review from IGN, opened in the browser. The page leaves the section out when there is none.
+/// The movie's written reviews from IGN and /Film, opened in the browser: one card, or a horizontal carousel when both
+/// sites reviewed it. The page leaves the section out when neither did.
 @available(iOS 16.0, *)
 public struct MovieArticleReviewSection: View {
     @ObservedObject var articleReviewViewModel: MovieArticleReviewViewModel
@@ -23,8 +24,11 @@ public struct MovieArticleReviewSection: View {
                         .foregroundStyle(.secondary)
                 }
 
-            case let .found(article):
-                MovieArticleReviewCard(article: article)
+            case let .found(articles) where articles.count == 1:
+                MovieArticleReviewCard(article: articles[0])
+
+            case let .found(articles):
+                MovieArticleReviewCarousel(articles: articles)
 
             case let .error(message):
                 SectionRetryView(message: message) {
@@ -42,6 +46,10 @@ public struct MovieArticleReviewSection: View {
 #if DEBUG
 #Preview("Found") {
     TMDBMovieDetailPreviewCatalog.articleReview.view
+}
+
+#Preview("Two sources") {
+    TMDBMovieDetailPreviewCatalog.articleReviewTwoSources.view
 }
 
 #Preview("Loading") {

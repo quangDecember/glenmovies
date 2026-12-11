@@ -1,21 +1,32 @@
 import Foundation
 import RSS_Shared_Backend
 
-/// Stands in for IGN's podcast and written review feeds, so the review lookups never download anything.
+/// Stands in for IGN's podcast and the written review feeds, so the review lookups never download anything.
 final class StubRSSFeedProvider: RSSFeedProviding, @unchecked Sendable {
+    /// The answer for every feed without one in `results`.
     var result: Result<RSSFeed, Error>
+    /// Answers for particular feeds.
+    var results: [URL: Result<RSSFeed, Error>]
 
-    private(set) var requestedURLs: [URL] = []
+    /// Every feed asked for, in the order the requests arrived.
+    var requestedURLs: [URL] {
+        lock.withLock { urls }
+    }
 
-    init(result: Result<RSSFeed, Error> = .success(.stub())) {
+    // The written reviews view model asks for its feeds concurrently.
+    private let lock = NSLock()
+    private var urls: [URL] = []
+
+    init(result: Result<RSSFeed, Error> = .success(.stub()), results: [URL: Result<RSSFeed, Error>] = [:]) {
         self.result = result
+        self.results = results
     }
 
     func feed(at url: URL) async throws -> RSSFeed {
-        requestedURLs.append(url)
+        lock.withLock { urls.append(url) }
         // A cancelled caller gets an error, as it would from URLSession.
         try Task.checkCancellation()
-        return try result.get()
+        return try (results[url] ?? result).get()
     }
 }
 
@@ -33,6 +44,13 @@ extension RSSFeed {
         titles: [String] = ["Clayface Review", "Superman & Lois Season 4 Review", "Superman Review"]
     ) -> RSSFeed {
         RSSFeed(title: "IGN Reviews", items: titles.map { .stub(title: $0, link: URL(string: "https://www.ign.com/articles")?.appending(path: $0)) })
+    }
+
+    /// /Film's movie reviews feed, its titles carrying a verdict after "Review:".
+    static func slashFilmStub(
+        titles: [String] = ["Superman Review: A Sample Verdict", "Dune: Part Three Review: Another Sample Verdict"]
+    ) -> RSSFeed {
+        RSSFeed(title: "/Film", items: titles.map { .stub(title: $0, link: URL(string: "https://www.slashfilm.com")?.appending(path: $0)) })
     }
 }
 
