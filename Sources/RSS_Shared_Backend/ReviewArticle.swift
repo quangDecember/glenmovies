@@ -1,6 +1,7 @@
 import Foundation
 
-/// A written review: an RSS item that links to an article, like the entries of IGN's reviews feed.
+/// A written review: an RSS item that links to an article, like the entries of IGN's and /Film's reviews feeds.
+/// The title and summary come with HTML entities decoded.
 public struct ReviewArticle: Identifiable, Hashable, Sendable {
     /// The item's id: its guid, else its link.
     public let id: String
@@ -46,13 +47,27 @@ public struct ReviewArticle: Identifiable, Hashable, Sendable {
         guard let link = item.link else { return nil }
         self.init(
             id: item.guid ?? link.absoluteString,
-            title: item.title,
-            summary: item.description ?? item.summary,
+            title: item.title.decodingHTMLEntities,
+            summary: (item.description ?? item.summary)?.decodingHTMLEntities,
             link: link,
             author: item.author,
             publishedAt: item.publishedAt,
             imageURL: item.imageURL
         )
+    }
+}
+
+private extension String {
+    /// "Here&#39;s" → "Here's": /Film writes HTML entities inside CDATA, where the XML parser leaves them as they are.
+    var decodingHTMLEntities: String {
+        replacing(#/&#([xX]?)([0-9a-fA-F]+);/#) { match in
+            UInt32(match.2, radix: match.1.isEmpty ? 10 : 16).flatMap(Unicode.Scalar.init).map { String(Character($0)) } ?? String(match.0)
+        }
+        .replacingOccurrences(of: "&quot;", with: "\"")
+        .replacingOccurrences(of: "&apos;", with: "'")
+        .replacingOccurrences(of: "&lt;", with: "<")
+        .replacingOccurrences(of: "&gt;", with: ">")
+        .replacingOccurrences(of: "&amp;", with: "&")
     }
 }
 

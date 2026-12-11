@@ -12,11 +12,12 @@ extension PodcastEpisode: ReviewMatchable {}
 extension ReviewArticle: ReviewMatchable {}
 
 /// Finds a movie's review in a feed whose items are titled "<Movie Title> Review", like IGN's podcast episodes
-/// and written reviews.
+/// and written reviews, or "<Movie Title> Review: <verdict>", like /Film's.
 public enum PodcastReviewMatcher {
     /// The review of `movieTitle`, or nil.
     ///
-    /// Titles must be equal once a trailing "Review" is dropped, ignoring case, accents, punctuation and "&" versus
+    /// Titles must be equal once a trailing "Review", or "Review:" and what follows it, is dropped, ignoring case,
+    /// accents, punctuation and "&" versus
     /// "and", so "Superman & Lois Season 4 Review" never passes for "Superman". When the feed reviewed two films
     /// of the same title, the review published closest to `releaseDate` wins, or the newest one without it.
     public static func review<Review: ReviewMatchable>(
@@ -33,9 +34,11 @@ public enum PodcastReviewMatcher {
         return matches.min { distance($0, from: releaseDate) < distance($1, from: releaseDate) }
     }
 
-    /// "Superman & Lois: Review" → "superman and lois".
-    static func reviewedTitle(of episodeTitle: String) -> String {
-        let title = normalized(episodeTitle)
+    /// "Superman & Lois: Review" → "superman and lois"; /Film's "Dune: Part Three Review: A Massive Conclusion"
+    /// → "dune part three", since its verdict follows "Review:".
+    static func reviewedTitle(of reviewTitle: String) -> String {
+        let head = reviewTitle.range(of: " review:", options: .caseInsensitive).map { String(reviewTitle[..<$0.lowerBound]) }
+        let title = normalized(head ?? reviewTitle)
         let suffix = " review"
         return title.hasSuffix(suffix) ? String(title.dropLast(suffix.count)) : title
     }

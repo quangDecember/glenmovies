@@ -49,6 +49,44 @@ struct ReviewArticleTests {
         #expect(article.site == "example.com")
     }
 
+    @Test func readsSlashFilmsCriticThumbnailAndDecodedSummary() throws {
+        let feed = try slashFilmFixtureFeed()
+        #expect(feed.articles.count == 3)
+
+        let dune = try #require(feed.articles.first)
+        #expect(dune.title == "Dune: Part Three Review: A Massive, Awe-Inspiring, Unsatisfying Conclusion")
+        #expect(dune.author == "Chris Evangelista")
+        #expect(dune.site == "slashfilm.com")
+        #expect(dune.summary?.hasSuffix("worth seeing on the big screen. Here's our review.") == true)
+        #expect(dune.imageURL?.absoluteString.hasSuffix("/l-intro-1796924520.jpg") == true)
+    }
+
+    @Test(arguments: [
+        ("staff@slashfilm.com (Chris Evangelista)", "Chris Evangelista"),
+        ("Jane Doe", "Jane Doe"),
+        ("critic@example.com", "critic@example.com"),
+    ])
+    func keepsTheNameOfAnRSSAuthor(author: String, name: String) throws {
+        #expect(try parseFeed(item: "<title>A</title><author>\(author)</author>").items.first?.author == name)
+    }
+
+    @Test func decodesHTMLEntitiesLeftInsideCDATA() throws {
+        let article = try #require(try parseFeed(item: """
+        <title><![CDATA[Ocean&#39;s 14 &amp; Co &#x2014; &quot;Heist&quot; Review]]></title><link>https://example.com/a</link>
+        <description><![CDATA[&lt;3 &#128512; &#xZZ; &unknown;]]></description>
+        """).articles.first)
+        #expect(article.title == "Ocean's 14 & Co — \"Heist\" Review")
+        #expect(article.summary == "<3 😀 &#xZZ; &unknown;")
+    }
+
+    @Test func matcherFindsSlashFilmsReviewByTheTitleBeforeReviewColon() throws {
+        let articles = try slashFilmFixtureFeed().articles
+        #expect(PodcastReviewMatcher.review(of: "Dune: Part Three", in: articles)?.author == "Chris Evangelista")
+        #expect(PodcastReviewMatcher.review(of: "The Debut", in: articles)?.author == "Nina Starner")
+        #expect(PodcastReviewMatcher.review(of: "Dune", in: articles) == nil)
+        #expect(PodcastReviewMatcher.review(of: "Violent Night", in: articles) == nil)
+    }
+
     @Test func matcherFindsTheFilmsArticleAndNotTheShowRecap() throws {
         let articles = try ignReviewsFixtureFeed().articles
         #expect(PodcastReviewMatcher.review(of: "Dune: Part 3", in: articles)?.author == "Tom Jorgensen")

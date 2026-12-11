@@ -41,7 +41,8 @@ public struct RSSItem: Identifiable, Hashable, Sendable {
     public let title: String
     /// `<link>`.
     public let link: URL?
-    /// `<dc:creator>`, falling back to `<itunes:author>`: the critic of an article, the host of an episode.
+    /// `<dc:creator>`, falling back to `<itunes:author>`, then the name in RSS 2.0's `<author>` ("email (Name)"):
+    /// the critic of an article, the host of an episode.
     public let author: String?
     /// `<description>`.
     public let description: String?
