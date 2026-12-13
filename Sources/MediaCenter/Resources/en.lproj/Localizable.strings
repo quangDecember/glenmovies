@@ -1,0 +1,36 @@
+// MediaShowsView
+"library_title" = "Library";
+"add_show" = "Add Show";
+"add_show_message" = "Paste the RSS feed URL of a podcast.";
+"feed_url_placeholder" = "Feed URL";
+"add" = "Add";
+"cancel" = "Cancel";
+"add_show_failed" = "Couldn't Add Show";
+"invalid_feed_url" = "That isn't a web address.";
+"show_loading" = "Loading…";
+"show_failed" = "Couldn't load this show.";
+
+// MediaShowEpisodesView
+"no_episodes" = "No Episodes";
+"retry" = "Try Again";
+
+// MediaQueueActions
+"play_next" = "Play Next";
+"play_last" = "Play Last";
+"remove_from_up_next" = "Remove from Up Next";
+"queued" = "In Up Next";
+
+// MediaPlaybackIcon
+"play" = "Play";
+"pause" = "Pause";
+"loading" = "Loading";
+
+// MediaMiniPlayer, MediaNowPlayingView
+"up_next" = "Up Next";
+"now_playing" = "Now Playing";
+"next_episode" = "Next Episode";
+"clear" = "Clear";
+"done" = "Done";
+"playback_failed" = "Couldn't play this episode.";
+"queue_empty_title" = "Nothing Up Next";
+"queue_empty_message" = "Swipe right on an episode, or touch and hold it, to play it next or last.";

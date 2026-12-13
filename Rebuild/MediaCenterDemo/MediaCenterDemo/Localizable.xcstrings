@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "componentsTitle" : {
+      "comment" : "Title of the tab listing every Media Center preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Components"
+          }
+        }
+      }
+    },
+    "mediaCenterTitle" : {
+      "comment" : "Title of the tab with the podcast library, mini player and Up Next.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media Center"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

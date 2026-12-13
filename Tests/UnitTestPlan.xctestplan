@@ -109,6 +109,13 @@
         "identifier" : "Podcast_Shared_UI_Tests",
         "name" : "Podcast_Shared_UI_Tests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "MediaCenter_Tests",
+        "name" : "MediaCenter_Tests"
+      }
     }
   ],
   "version" : 1
