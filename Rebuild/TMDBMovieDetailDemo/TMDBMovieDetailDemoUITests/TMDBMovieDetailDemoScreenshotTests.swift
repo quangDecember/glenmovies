@@ -24,6 +24,34 @@ final class TMDBMovieDetailDemoScreenshotTests: XCTestCase {
         captureScreen(named: "02_movie_detail_scrolled")
     }
 
+    @MainActor
+    func testMovieDetailUpdatesFavoriteAndWatchlistIndependently() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["detailPage"].tap()
+
+        let favorite = app.buttons["tmdb.favorite"]
+        let watchlist = app.buttons["tmdb.watchlist"]
+        XCTAssertTrue(favorite.waitForExistence(timeout: 5))
+        XCTAssertTrue(watchlist.waitForExistence(timeout: 5))
+        XCTAssertTrue(favorite.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+
+        favorite.tap()
+        XCTAssertTrue(favorite.wait(for: \.isSelected, toEqual: true, timeout: 5))
+        XCTAssertFalse(watchlist.isSelected)
+
+        watchlist.tap()
+        XCTAssertTrue(watchlist.wait(for: \.isSelected, toEqual: true, timeout: 5))
+        XCTAssertTrue(favorite.isSelected)
+
+        favorite.tap()
+        XCTAssertTrue(favorite.wait(for: \.isSelected, toEqual: false, timeout: 5))
+        XCTAssertTrue(watchlist.isSelected)
+
+        watchlist.tap()
+        XCTAssertTrue(watchlist.wait(for: \.isSelected, toEqual: false, timeout: 5))
+    }
+
     /// The `pager` catalog case: three sample movies, opened on the middle one, then swiped to
     /// the next. The title has to follow the page on screen.
     @MainActor
