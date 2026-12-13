@@ -127,6 +127,8 @@ let package = Package(
         .library(name: "RSS_Shared_Backend", targets: ["RSS_Shared_Backend"]),
         .library(name: "Podcast_Player", targets: ["Podcast_Player"]),
         .library(name: "Podcast_Shared_UI", targets: ["Podcast_Shared_UI"]),
+        // Apple Podcasts-style library, Up Next queue and Now Playing
+        .library(name: "MediaCenter", targets: ["MediaCenter"]),
 
     ],
     dependencies: [
@@ -371,6 +373,15 @@ let package = Package(
             resources: [.process("Resources")]
         ),
         .testTarget(name: "Podcast_Shared_UI_Tests", dependencies: ["Podcast_Shared_UI", "Podcast_Player", "RSS_Shared_Backend"]),
+
+        // MARK: Media Center
+
+        .target(
+            name: "MediaCenter",
+            dependencies: ["Podcast_Shared_UI", "Podcast_Player", "RSS_Shared_Backend"],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(name: "MediaCenter_Tests", dependencies: ["MediaCenter", "Podcast_Player", "RSS_Shared_Backend"]),
 
         // MARK: Pokedex
 
