@@ -7,3 +7,16 @@
 */
 
 "playing_loading" = "Loading...";
+
+"detail_account.favorite" = "Favorite";
+"detail_account.watchlist" = "Watchlist";
+"detail_account.sign_in" = "Sign In";
+"detail_account.sign_in_title" = "Sign In to TMDB";
+"detail_account.sign_in_message" = "Sign in to manage your favorites and watchlist.";
+"detail_account.sign_in_failed" = "Couldn’t sign in to TMDB. Please try again.";
+"detail_account.load_failed" = "Couldn’t load your favorite and watchlist status.";
+"detail_account.update_failed" = "Couldn’t update your lists. Please try again.";
+"detail_account.error_title" = "TMDB Account";
+"detail_account.retry" = "Retry";
+"detail_account.cancel" = "Cancel";
+"detail_account.ok" = "OK";

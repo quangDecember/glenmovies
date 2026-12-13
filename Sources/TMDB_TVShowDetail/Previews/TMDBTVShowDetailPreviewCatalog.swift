@@ -2,6 +2,7 @@
 import CoreFeatures
 import SwiftUI
 import TMDB_Shared_Backend
+import TMDB_Shared_UI
 
 /// Every TV show detail preview as a view of its own, so Xcode's canvas, the integration launcher
 /// and the screenshot run all render the same thing. Everything but `demo` answers from
@@ -29,10 +30,8 @@ public enum TMDBTVShowDetailPreviewCatalog: String, CaseIterable {
     @MainActor @ViewBuilder
     private var themed: some View {
         switch self {
-        case .detailPage:
-            TVShowDetailView(tvShowId: Self.show.id, apiService: Self.apiService)
-        case .detailContent:
-            TVShowDetailContentView(apiService: Self.apiService, tvShow: Self.show)
+        case .detailPage, .detailContent:
+            DetailPreview(showsFullPage: self == .detailPage)
         case .watchProviders:
             TVShowWatchProvidersSection(tvShowId: Self.show.id, apiService: Self.apiService)
         default:
@@ -41,6 +40,28 @@ public enum TMDBTVShowDetailPreviewCatalog: String, CaseIterable {
     }
 
     private static var show: TVShowDetailModel { .example }
+
+    @MainActor
+    private struct DetailPreview: View {
+        let showsFullPage: Bool
+        @State private var account = TMDBMediaAccountContext(
+            service: PreviewTMDBMediaAccountService(),
+            authentication: AuthenticationViewModel(authService: PreviewAuthenticationService(isAuthenticated: true))
+        )
+
+        var body: some View {
+            let show = TMDBTVShowDetailPreviewCatalog.show
+            let apiService = TMDBTVShowDetailPreviewCatalog.apiService
+            Group {
+                if showsFullPage {
+                    TVShowDetailView(tvShowId: show.id, apiService: apiService)
+                } else {
+                    TVShowDetailContentView(apiService: apiService, tvShow: show)
+                }
+            }
+            .environment(\.tmdbMediaAccount, account)
+        }
+    }
 
     /// Game of Thrones, its providers and similar shows; anything else fails like a dropped connection.
     private static var apiService: PreviewTMDBAPIRequester {

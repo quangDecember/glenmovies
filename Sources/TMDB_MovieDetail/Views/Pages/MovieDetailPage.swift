@@ -96,6 +96,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
                 Section {
                     MovieCoverRow(movie: displayedMovie)
                         .frame(height: 250)
+                    TMDBMediaAccountActions(media: .movie(movie.id))
                 }
                 if movieDetailViewModel.state.errorMessage != nil {
                     Section {
