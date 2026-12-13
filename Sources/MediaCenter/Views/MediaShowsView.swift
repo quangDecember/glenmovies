@@ -43,7 +43,6 @@ public struct MediaShowsView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.URL)
-                .accessibilityIdentifier("mediaCenter.addShow.url")
             Button(L10n.add) { Task { await addShow() } }
             Button(L10n.cancel, role: .cancel) { feedText = "" }
         } message: {
@@ -78,17 +77,19 @@ struct MediaShowRow: View {
                 Text(show.title ?? show.feedURL.host() ?? show.feedURL.absoluteString)
                     .font(.headline)
                     .lineLimit(2)
-                switch show.state {
-                case .loading:
-                    Text(L10n.showLoading)
-                case .failed:
-                    Text(L10n.showFailed).foregroundStyle(.red)
-                case let .loaded(feed):
-                    if let author = feed.author { Text(author) }
+                Group {
+                    switch show.state {
+                    case .loading:
+                        Text(L10n.showLoading)
+                    case .failed:
+                        Text(L10n.showFailed).foregroundStyle(.red)
+                    case let .loaded(feed):
+                        if let author = feed.author { Text(author) }
+                    }
                 }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
     }
