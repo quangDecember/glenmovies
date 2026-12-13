@@ -9,6 +9,9 @@ SCREENSHOT_TESTS = {
   "TMDBMovieDetailDemo" => "TMDBMovieDetailDemoUITests/TMDBMovieDetailDemoScreenshotTests",
 }.freeze
 
+# Demos that load the live TMDB API, so they need the key in PreviewSecrets.swift (CI's `API_KEY` secret).
+TMDB_KEY_DEMOS = ["TMDBFeedDemo"].freeze
+
 # Simulator names change with every Xcode, so take the newest App Store-sized ones installed.
 SCREENSHOT_DEVICES = [/\AiPhone \d+ Pro Max\z/, /\AiPad Pro 13-inch/].freeze
 
@@ -21,8 +24,14 @@ platform :ios do
 
     devices.each { |device| prepare_simulator(device) }
 
+    tests = SCREENSHOT_TESTS
+    unless tmdb_key?
+      UI.important("No TMDB key in PreviewSecrets.swift, so skipping #{TMDB_KEY_DEMOS.join(', ')}")
+      tests = tests.except(*TMDB_KEY_DEMOS)
+    end
+
     # Every demo runs even if one fails, so a single broken demo still leaves the others' screenshots.
-    failed = SCREENSHOT_TESTS.reject do |scheme, test|
+    failed = tests.reject do |scheme, test|
       result_bundle = File.join(REPO, "fastlane/test_output", run, "#{scheme}.xcresult")
       passed = run_screenshot_tests(scheme, test, devices, result_bundle)
       file_screenshots(result_bundle, File.join(REPO, "fastlane/screenshots", run, scheme)) if File.exist?(result_bundle)
@@ -46,6 +55,13 @@ def prepare_simulator(device, attempts: 2)
      "--batteryState", "charged", "--batteryLevel", "100")
 rescue FastlaneCore::Interface::FastlaneShellError
   (attempts -= 1).positive? ? retry : raise
+end
+
+# Whether PreviewSecrets.swift holds a real key, not the template's placeholder or a blank secret.
+def tmdb_key?
+  secrets = File.join(REPO, "Sources/TMDB_Shared_Backend/Preview/PreviewSecrets.swift")
+  key = File.read(secrets)[/debugTMDBAPIKey = "(.*)"/, 1] if File.exist?(secrets)
+  !["", "REPLACE_ME", nil].include?(key)
 end
 
 # The newest iPhone and iPad matching SCREENSHOT_DEVICES, from the newest iOS runtime that has one.

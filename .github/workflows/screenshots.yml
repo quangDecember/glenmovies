@@ -35,9 +35,13 @@ jobs:
           chmod +x ./.github/scripts/configure_xcode.sh
           ./.github/scripts/configure_xcode.sh
       # The demos read the TMDB key from PreviewSecrets.swift; Build.xcconfig is only for the Rebuild app.
+      # Without the secret (a fork, say), fastlane skips the demos that need the live TMDB API.
       - name: Set up the TMDB preview key
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
         run: |
-          sed 's/REPLACE_ME/'"${{ secrets.API_KEY }}"'/' \
+          [ -n "$API_KEY" ] || echo "::warning::The API_KEY secret is not set, so TMDBFeedDemo gets no screenshots"
+          sed 's/REPLACE_ME/'"$API_KEY"'/' \
             Sources/TMDB_Shared_Backend/Preview/PreviewSecrets.swift.template \
             > Sources/TMDB_Shared_Backend/Preview/PreviewSecrets.swift
       - name: Set up Ruby
