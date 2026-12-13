@@ -1,5 +1,6 @@
 @.agents/feature-build-guide.md
 @.agents/git-commit.md
+@LLM.local.md
 Refer to me as Mr. Client.
 When starting session, show me what repo and what branch we're on.
 

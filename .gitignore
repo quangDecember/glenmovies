@@ -21,3 +21,4 @@ vendor/bundle
 
 # Local-only TMDB key for DEBUG previews (copy PreviewSecrets.swift.template)
 Sources/TMDB_Shared_Backend/Preview/PreviewSecrets.swift
+LLM.local.md
