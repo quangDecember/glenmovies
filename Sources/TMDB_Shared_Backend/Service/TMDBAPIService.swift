@@ -35,7 +35,51 @@ public struct TMDBAPIService {
     }
 
     public func request<T: Decodable>(_ endpoint: TMDBEndpoint) async throws -> T {
-        var components = URLComponents(string: TMDBAPIService.baseURL + "/" + endpoint.path())!
+        let sessionId = endpoint.needAuthentication() ? authRepository.getSessionId() : nil
+        return try await request(endpoint, sessionId: sessionId)
+    }
+
+    /// Binds the account lookup and its update to the same session, even if the user signs out mid-request.
+    func request<T: Decodable>(_ endpoint: TMDBEndpoint, authenticatedWith sessionId: String) async throws -> T {
+        guard authRepository.getSessionId() == sessionId else { throw TMDBMediaAccountError.signInRequired }
+        try Task.checkCancellation()
+        let result: T = try await request(endpoint, sessionId: sessionId, validateStatus: true)
+        guard authRepository.getSessionId() == sessionId else { throw TMDBMediaAccountError.signInRequired }
+        return result
+    }
+
+    private func request<T: Decodable>(
+        _ endpoint: TMDBEndpoint,
+        sessionId: String?,
+        validateStatus: Bool = false
+    ) async throws -> T {
+        let request = try makeRequest(for: endpoint, sessionId: sessionId)
+        if sessionId == nil {
+            debugPrint(request.curlString)
+        }
+        let (data, response) = try await session.data(for: request)
+
+        guard let response = response as? HTTPURLResponse else {
+            throw TMDBAPIError.noResponse
+        }
+        if validateStatus, !(200 ..< 300).contains(response.statusCode) {
+            throw TMDBMediaAccountError.updateRejected
+        }
+
+        do {
+            return try decoder.decode(T.self, from: data)
+        } catch {
+            if sessionId == nil {
+                debugPrint(String(data: data, encoding: .utf8) ?? "unable to decode response body")
+            }
+            throw TMDBAPIError.jsonDecodingError(error: error)
+        }
+    }
+
+    private func makeRequest(for endpoint: TMDBEndpoint, sessionId: String?) throws -> URLRequest {
+        guard var components = URLComponents(string: TMDBAPIService.baseURL + "/" + endpoint.path()) else {
+            throw TMDBAPIError.unsupportedEndpoint
+        }
 
         // Add API key to query parameters
         var queryItems = [
@@ -57,7 +101,7 @@ public struct TMDBAPIService {
             }
         }
 
-        if let sessionId = authRepository.getSessionId(), endpoint.needAuthentication() {
+        if let sessionId {
             queryItems.append(URLQueryItem(name: "session_id", value: sessionId))
         }
 
@@ -72,22 +116,10 @@ public struct TMDBAPIService {
         request.httpBody = endpoint.body()
         request.cachePolicy = cachePolicy(for: endpoint)
 
-        if endpoint.body() != nil {
+        if request.httpBody != nil {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-        debugPrint(request.curlString)
-        let (data, response) = try await session.data(for: request)
-
-        guard let _ = response as? HTTPURLResponse else {
-            throw TMDBAPIError.noResponse
-        }
-
-        do {
-            return try decoder.decode(T.self, from: data)
-        } catch {
-            debugPrint(String(data: data, encoding: .utf8) ?? "unable to decode response body")
-            throw TMDBAPIError.jsonDecodingError(error: error)
-        }
+        return request
     }
 
     public func request<T: Decodable>(_ endpoint: TMDBEndpoint) async -> Result<T, TMDBAPIError> {

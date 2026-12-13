@@ -51,4 +51,27 @@ public struct PreviewAuthenticationService: AuthenticationServiceProtocol {
         throw URLError(.notConnectedToInternet)
     }
 }
+
+public actor PreviewTMDBMediaAccountService: TMDBMediaAccountServicing {
+    private let defaultState: TMDBMediaAccountState
+    private var states: [TMDBAccountMedia: TMDBMediaAccountState] = [:]
+
+    public init(isFavorite: Bool = false, isWatchlisted: Bool = false) {
+        defaultState = TMDBMediaAccountState(isFavorite: isFavorite, isWatchlisted: isWatchlisted)
+    }
+
+    public func accountState(for media: TMDBAccountMedia) async -> TMDBMediaAccountState {
+        states[media, default: defaultState]
+    }
+
+    public func setFavorite(_ favorite: Bool, for media: TMDBAccountMedia) async {
+        let state = states[media, default: defaultState]
+        states[media] = TMDBMediaAccountState(isFavorite: favorite, isWatchlisted: state.isWatchlisted)
+    }
+
+    public func setWatchlisted(_ watchlisted: Bool, for media: TMDBAccountMedia) async {
+        let state = states[media, default: defaultState]
+        states[media] = TMDBMediaAccountState(isFavorite: state.isFavorite, isWatchlisted: watchlisted)
+    }
+}
 #endif

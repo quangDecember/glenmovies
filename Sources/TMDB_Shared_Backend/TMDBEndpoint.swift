@@ -69,6 +69,7 @@ public enum TMDBEndpoint {
     case authNewSession(requestToken: String)
     case logOut
     case accountInfo
+    case mediaAccountState(TMDBAccountMedia)
 
     // Favorites
     case setFavoriteMovie(accountId: String, movieId: Int, favorite: Bool)
@@ -105,6 +106,7 @@ public enum TMDBEndpoint {
 
     // Watchlist
     case getWatchlistTVShows(accountId: String)
+    case setWatchlisted(accountId: String, media: TMDBAccountMedia, watchlisted: Bool)
 
     // TV Shows
     case tvAiringToday(page: Int? = nil)
@@ -185,6 +187,8 @@ public enum TMDBEndpoint {
             return "authentication/session"
         case .accountInfo:
             return "account"
+        case let .mediaAccountState(media):
+            return "\(media.type)/\(media.id)/account_states"
         // Favorites
         case let .setFavoriteMovie(accountId, _, _):
             return "account/\(accountId)/favorite"
@@ -209,6 +213,8 @@ public enum TMDBEndpoint {
         // Watchlist
         case let .getWatchlistTVShows(accountId):
             return "account/\(accountId)/watchlist/tv"
+        case let .setWatchlisted(accountId, _, _):
+            return "account/\(accountId)/watchlist"
         // TV Shows
         case .tvAiringToday, .airingTodayTVShows:
             return "tv/airing_today"
@@ -232,7 +238,8 @@ public enum TMDBEndpoint {
     // swiftlint:enable cyclomatic_complexity
     func needAuthentication() -> Bool {
         switch self {
-        case .accountInfo, .setFavoriteMovie, .setFavoriteTVShow, .getFavoriteMovies, .getFavoriteTVShows, .getWatchlistTVShows, .logOut:
+        case .accountInfo, .mediaAccountState, .setFavoriteMovie, .setFavoriteTVShow, .getFavoriteMovies, .getFavoriteTVShows,
+             .getWatchlistTVShows, .setWatchlisted, .logOut:
             return true
         default:
             return false
@@ -242,22 +249,19 @@ public enum TMDBEndpoint {
     func body() -> Data? {
         switch self {
         case let .setFavoriteMovie(_, movieId, favorite):
-            let body = [
-                "media_type": "movie",
-                "media_id": movieId,
-                "favorite": favorite,
-            ] as [String: Any]
-            return try? JSONSerialization.data(withJSONObject: body)
+            return accountUpdateBody(media: .movie(movieId), field: "favorite", value: favorite)
         case let .setFavoriteTVShow(_, tvShowId, favorite):
-            let body = [
-                "media_type": "tv",
-                "media_id": tvShowId,
-                "favorite": favorite,
-            ] as [String: Any]
-            return try? JSONSerialization.data(withJSONObject: body)
+            return accountUpdateBody(media: .tv(tvShowId), field: "favorite", value: favorite)
+        case let .setWatchlisted(_, media, watchlisted):
+            return accountUpdateBody(media: media, field: "watchlist", value: watchlisted)
         default:
             return nil
         }
+    }
+
+    private func accountUpdateBody(media: TMDBAccountMedia, field: String, value: Bool) -> Data? {
+        let body: [String: Any] = ["media_type": media.type, "media_id": media.id, field: value]
+        return try? JSONSerialization.data(withJSONObject: body)
     }
 
     func extraQuery() -> [String: String]? {
@@ -521,7 +525,7 @@ public enum TMDBEndpoint {
 
     func httpMethod() -> HTTPMethod {
         switch self {
-        case .authNewSession, .setFavoriteMovie, .setFavoriteTVShow:
+        case .authNewSession, .setFavoriteMovie, .setFavoriteTVShow, .setWatchlisted:
             return .post
         default:
             return .get
@@ -539,8 +543,12 @@ public enum TMDBEndpoint {
             return MovieListResultModel.self
         case .accountInfo:
             return AccountInfoModel.self
+        case .mediaAccountState:
+            return TMDBMediaAccountState.self
         case .setFavoriteMovie, .setFavoriteTVShow:
             return FavoriteResponse.self
+        case .setWatchlisted:
+            return TMDBAccountUpdateResponse.self
         case .getFavoriteTVShows, .getWatchlistTVShows:
             return TVShowListResultModel.self
         case .movieDetail:
