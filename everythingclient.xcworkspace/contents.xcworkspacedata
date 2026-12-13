@@ -20,6 +20,9 @@
       location = "group:Rebuild/PodcastDemo/PodcastDemo.xcodeproj">
    </FileRef>
    <FileRef
+      location = "group:Rebuild/MediaCenterDemo/MediaCenterDemo.xcodeproj">
+   </FileRef>
+   <FileRef
       location = "group:Tests/UnitTestPlan.xctestplan">
    </FileRef>
    <FileRef
