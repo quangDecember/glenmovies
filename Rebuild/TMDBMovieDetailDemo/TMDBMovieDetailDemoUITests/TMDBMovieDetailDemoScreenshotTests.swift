@@ -35,14 +35,17 @@ final class TMDBMovieDetailDemoScreenshotTests: XCTestCase {
         XCTAssertTrue(favorite.waitForExistence(timeout: 5))
         XCTAssertTrue(watchlist.waitForExistence(timeout: 5))
         XCTAssertTrue(favorite.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        captureScreen(named: "05_movie_detail_account_actions_initial")
 
         favorite.tap()
         XCTAssertTrue(favorite.wait(for: \.isSelected, toEqual: true, timeout: 5))
         XCTAssertFalse(watchlist.isSelected)
+        captureScreen(named: "06_movie_detail_account_actions_favorite")
 
         watchlist.tap()
         XCTAssertTrue(watchlist.wait(for: \.isSelected, toEqual: true, timeout: 5))
         XCTAssertTrue(favorite.isSelected)
+        captureScreen(named: "07_movie_detail_account_actions_favorite_and_watchlist")
 
         favorite.tap()
         XCTAssertTrue(favorite.wait(for: \.isSelected, toEqual: false, timeout: 5))
