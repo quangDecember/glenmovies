@@ -23,6 +23,12 @@ public struct TMDBNavigationDestinations: ViewModifier {
         }
     }
 
+    private var mediaAccount: TMDBMediaAccountContext? {
+        guard let service = container.resolve((any TMDBMediaAccountServicing).self),
+              let authentication = container.resolve(AuthenticationViewModel.self) else { return nil }
+        return TMDBMediaAccountContext(service: service, authentication: authentication)
+    }
+
     @ViewBuilder
     func destinationView(_ route: TMDBRoute) -> some View {
         switch route {
@@ -44,10 +50,12 @@ public struct TMDBNavigationDestinations: ViewModifier {
                     TMDBRoute.pokedex
                 }
             )
+            .environment(\.tmdbMediaAccount, mediaAccount)
         case let .tvShowDetail(tvShowId):
             let api = container.resolve(TMDBAPIService.self)!
             TVShowDetailView(tvShowId: tvShowId, apiService: api)
                 .environmentObject(ThemeManager.shared)
+                .environment(\.tmdbMediaAccount, mediaAccount)
         case let .personDetail(personId):
             PersonDetailPage(
                 personId: personId,

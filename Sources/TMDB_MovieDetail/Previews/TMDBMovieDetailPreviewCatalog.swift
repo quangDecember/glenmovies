@@ -5,6 +5,7 @@ import RSS_Shared_Backend
 import SwiftfinLauncher
 import SwiftUI
 import TMDB_Shared_Backend
+import TMDB_Shared_UI
 
 /// Every movie detail preview as a view of its own, so Xcode's canvas, the integration launcher
 /// and the screenshot run all render the same thing. Everything but `demo` is seeded with the
@@ -40,7 +41,7 @@ public enum TMDBMovieDetailPreviewCatalog: String, CaseIterable, Identifiable {
         case .demo:
             TMDBMovieDetailDemoView()
         case .detailPage:
-            NavigationStack { Self.loadedPage(movie: exampleMovieDetail) }
+            DetailPagePreview()
         case .pokedexLink:
             NavigationStack { Self.loadedPage(movie: Self.pokemonMovie) }
         case .pager:
@@ -130,6 +131,19 @@ public enum TMDBMovieDetailPreviewCatalog: String, CaseIterable, Identifiable {
 }
 
 private extension TMDBMovieDetailPreviewCatalog {
+    @MainActor
+    struct DetailPagePreview: View {
+        @State private var account = TMDBMediaAccountContext(
+            service: PreviewTMDBMediaAccountService(),
+            authentication: AuthenticationViewModel(authService: PreviewAuthenticationService(isAuthenticated: true))
+        )
+
+        var body: some View {
+            NavigationStack { TMDBMovieDetailPreviewCatalog.loadedPage(movie: exampleMovieDetail) }
+                .environment(\.tmdbMediaAccount, account)
+        }
+    }
+
     /// The page with every section already loaded, so it never asks TMDB for anything.
     @MainActor
     static func loadedPage(movie: Movie) -> some View {

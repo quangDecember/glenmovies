@@ -34,6 +34,10 @@ public final class TMDB_Shared_Backend: Sendable {
             )
         }.inObjectScope(.container)
 
+        container.register(TMDBMediaAccountServicing.self) { r in
+            TMDBMediaAccountService(apiService: r.resolve(TMDBAPIService.self)!)
+        }.inObjectScope(.container)
+
         // Register auth services
         container.register(AuthenticationServiceProtocol.self) { r in
             AuthenticationService(
@@ -58,13 +62,8 @@ public final class TMDB_Shared_Backend: Sendable {
             }
         }.inObjectScope(.container)
         container.register((any AuthenticationViewModelProtocol).self) { r in
-            MainActor.assumeIsolated {
-                AuthenticationViewModel(
-                    authService: r.resolve(AuthenticationServiceProtocol.self)!,
-                    webAuthService: r.resolve(WebAuthenticationService.self)!
-                )
-            }
-        }.inObjectScope(.container)
+            r.resolve(AuthenticationViewModel.self)!
+        }
         // swiftlint:enable identifier_name
     }
 }

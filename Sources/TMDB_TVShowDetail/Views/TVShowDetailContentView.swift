@@ -1,6 +1,7 @@
 import CoreFeatures
 import SwiftUI
 import TMDB_Shared_Backend
+import TMDB_Shared_UI
 
 @available(iOS 15, *)
 struct TVShowDetailContentView: View {
@@ -12,6 +13,7 @@ struct TVShowDetailContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 TVShowHeaderView(tvShow: tvShow)
+                TMDBMediaAccountActions(media: .tv(tvShow.id))
                 TVShowInfoView(tvShow: tvShow)
 
                 TVShowWatchProvidersSection(tvShowId: tvShow.id, apiService: apiService)
