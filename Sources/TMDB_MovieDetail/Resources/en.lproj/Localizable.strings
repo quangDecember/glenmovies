@@ -66,3 +66,9 @@
 // MoviePodcastReviewSection
 "podcast_review_section_title" = "IGN Review";
 "podcast_review_loading" = "Looking for IGN's review...";
+
+// MovieArticleReviewSection
+"article_review_section_title" = "Written Reviews";
+"article_review_loading" = "Looking for written reviews...";
+"article_review_details_separator" = " · ";
+"article_review_open_hint" = "Opens the review in your browser.";

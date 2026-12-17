@@ -15,6 +15,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
     @StateObject var jellyfinViewModel: MovieJellyfinViewModel
     @StateObject var plexViewModel: MoviePlexViewModel
     @StateObject var podcastReviewViewModel: MoviePodcastReviewViewModel
+    @StateObject var articleReviewViewModel: MovieArticleReviewViewModel
     let apiService: TMDBAPIService
     let discoverMovieByKeywordRouteBuilder: (Int) -> Route
     let personRouteBuilder: ((Int) -> Route)?
@@ -38,6 +39,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
             jellyfinViewModel: MovieJellyfinViewModel(),
             plexViewModel: MoviePlexViewModel(),
             podcastReviewViewModel: MoviePodcastReviewViewModel(),
+            articleReviewViewModel: MovieArticleReviewViewModel(),
             discoverMovieByKeywordRouteBuilder: discoverMovieByKeywordRouteBuilder,
             personRouteBuilder: personRouteBuilder,
             photoSlidesRouteBuilder: photoSlidesRouteBuilder,
@@ -71,6 +73,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
          jellyfinViewModel: MovieJellyfinViewModel,
          plexViewModel: MoviePlexViewModel,
          podcastReviewViewModel: MoviePodcastReviewViewModel,
+         articleReviewViewModel: MovieArticleReviewViewModel,
          discoverMovieByKeywordRouteBuilder: @escaping (Int) -> Route,
          personRouteBuilder: ((Int) -> Route)? = nil,
          photoSlidesRouteBuilder: (([String], Int) -> Route)? = nil,
@@ -84,6 +87,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
         _jellyfinViewModel = StateObject(wrappedValue: jellyfinViewModel)
         _plexViewModel = StateObject(wrappedValue: plexViewModel)
         _podcastReviewViewModel = StateObject(wrappedValue: podcastReviewViewModel)
+        _articleReviewViewModel = StateObject(wrappedValue: articleReviewViewModel)
         self.discoverMovieByKeywordRouteBuilder = discoverMovieByKeywordRouteBuilder
         self.personRouteBuilder = personRouteBuilder
         self.photoSlidesRouteBuilder = photoSlidesRouteBuilder
@@ -155,6 +159,11 @@ public struct MovieDetailPage<Route: Hashable>: View {
                         MoviePodcastReviewSection(podcastReviewViewModel: podcastReviewViewModel)
                     }
                 }
+                if articleReviewViewModel.isVisible {
+                    Section {
+                        MovieArticleReviewSection(articleReviewViewModel: articleReviewViewModel)
+                    }
+                }
             }
             .listStyle(PlainListStyle())
             .modifier(MovieDetailPageTitle(title: displayedMovie.userTitle))
@@ -185,6 +194,10 @@ public struct MovieDetailPage<Route: Hashable>: View {
         // language); `userTitle` is the original-language one.
         .task(id: displayedMovie.title) {
             await podcastReviewViewModel.load(title: displayedMovie.title, releaseDate: displayedMovie.releaseDateFormatted)
+        }
+        // Same English title as the podcast; its own task so neither lookup waits on the other.
+        .task(id: displayedMovie.title) {
+            await articleReviewViewModel.load(title: displayedMovie.title, releaseDate: displayedMovie.releaseDateFormatted)
         }
         // Leaving the page, or pushing another one on top, shouldn't leave the review talking in the background.
         .onDisappear {

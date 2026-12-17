@@ -29,6 +29,8 @@ elif [ ${#projects[@]} -gt 0 ]; then
   build_file_args=(-project "${projects[0]}")
 fi
 
+xcrun simctl bootstatus "$SIMULATOR_ID" -b
+
 for scheme in "${TEST_SCHEMES[@]}"; do
   echo "Testing scheme: $scheme"
 

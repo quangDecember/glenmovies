@@ -31,6 +31,18 @@ struct PodcastReviewMatcherTests {
         #expect(PodcastReviewMatcher.review(of: "JOKER – FOLIE À DEUX", in: [joker]) == joker)
     }
 
+    @Test(arguments: [
+        ("Dune: Part Three Review: A Massive, Awe-Inspiring, Unsatisfying Conclusion", "dune part three"),
+        ("The Debut REVIEW: Wonderfully Weird", "the debut"),
+        ("Maximum X-Men #1 Review: The X-Men's Woes Continue", "maximum x men 1"),
+        ("Superman & Lois: Review", "superman and lois"),
+        ("Superman Review", "superman"),
+        ("Reviewers: The Movie", "reviewers the movie"),
+    ])
+    func reviewedTitleDropsTheReviewSuffixAndAnyVerdictAfterIt(reviewTitle: String, movieTitle: String) {
+        #expect(PodcastReviewMatcher.reviewedTitle(of: reviewTitle) == movieTitle)
+    }
+
     @Test func matchesTitlesWithoutTheReviewSuffix() {
         let bridget = episode("Bridget Jones: Mad About the Boy ")
         let lowercase = episode("IF review")

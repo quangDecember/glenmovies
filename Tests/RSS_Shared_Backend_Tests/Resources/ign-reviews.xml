@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+<channel>
+<title>IGN Reviews</title>
+<link>https://www.ign.com/articles</link>
+<description>The latest IGN reviews of video games, movies, TV shows, tech and comic books</description>
+<copyright>Copyright (c) IGN Entertainment Inc., a Ziff Davis company</copyright>
+<atom:link href="https://www.ign.com/rss/articles/feed?tags=review" rel="self" type="application/rss+xml"/>
+<atom:link href="https://www.ign.com/rss/articles/feed?tags=review&amp;start=20&amp;count=20" rel="next" type="application/rss+xml"/>
+<image>
+<url>https://s3.amazonaws.com/o.assets.images.ign.com/kraken/IGN-Logo-RSS.png</url>
+<title>IGN Logo</title>
+<link>https://www.ign.com</link>
+<width>142</width>
+<height>44</height>
+</image>
+<item><title><![CDATA[The Debut Review]]></title><link>https://www.ign.com/articles/the-debut-review</link><description><![CDATA[The Debut review: Jesse Eisenberg’s reflective musical comedy riot hits all the right notes and then some.]]></description><pubDate>Thu, 10 Dec 2026 21:02:33 +0000</pubDate><guid isPermaLink="false">0b4c2d9c-9783-44c5-8963-7468c493c4ad</guid><media:content height="1440" type="image/jpeg" url="https://assets-prd.ignimgs.com/2026/12/10/thedebut-still02r-1796930498074.jpg" width="2560"/><media:thumbnail>https://assets-prd.ignimgs.com/2026/12/10/thedebut-still02r-1796930498074.jpg</media:thumbnail><dc:creator>Arnold T. Blumberg</dc:creator></item>
+<item><title><![CDATA[Ink Review]]></title><link>https://www.ign.com/articles/ink-movie-review</link><description><![CDATA[With Ink, Danny Boyle studies the world of tabloid journalism as Martin Scorsese would the mob, spinning an often dizzying yarn about greed, ambition and ethical collapse against the backdrop of a very specific industry at a very specific moment in history.]]></description><pubDate>Thu, 10 Dec 2026 15:00:00 +0000</pubDate><guid isPermaLink="false">6d484829-9c17-4f1e-a2bf-d825d0a225ed</guid><media:content height="720" type="image/jpeg" url="https://assets-prd.ignimgs.com/2026/12/02/ink-blogroll-1796238300716.jpg" width="1280"/><media:thumbnail>https://assets-prd.ignimgs.com/2026/12/02/ink-blogroll-1796238300716.jpg</media:thumbnail><dc:creator>Jim Vejvoda</dc:creator></item>
+<item><title><![CDATA[Dune: Part 3 Review]]></title><link>https://www.ign.com/articles/dune-part-3-review</link><description><![CDATA[Dune: Part 3 is a grand if flawed finale to Denis Villeneuve’s epic sci-fi trilogy which boasts excellently rendered science fiction mythology and production design, and a conspiracy plot that gets too unwieldy for its own good. ]]></description><pubDate>Wed, 9 Dec 2026 22:00:00 +0000</pubDate><guid isPermaLink="false">1083cc51-5c99-43d0-9c1a-bfc7190643f5</guid><media:content height="1440" type="text/plain" url="https://assets-prd.ignimgs.com/2026/12/03/dun3-11092rv2-1796335715504.webp" width="2560"/><media:thumbnail>https://assets-prd.ignimgs.com/2026/12/03/dun3-11092rv2-1796335715504.webp</media:thumbnail><dc:creator>Tom Jorgensen</dc:creator></item>
+<item><title><![CDATA[Percy Jackson and the Olympians Season 3, Episodes 5 & 6 Recap and Review]]></title><link>https://www.ign.com/articles/percy-jackson-and-the-olympians-season-3-episodes-5-6-recap-and-review</link><description></description><pubDate>Fri, 4 Dec 2026 16:09:51 +0000</pubDate><guid isPermaLink="false">1bf4536e-ba93-4a67-be79-689ace40ae10</guid><media:content height="1688" type="image/jpeg" url="https://assets-prd.ignimgs.com/2026/12/03/179559-1677-v1-b8be17d5-1796339818415.jpeg" width="3000"/><media:thumbnail>https://assets-prd.ignimgs.com/2026/12/03/179559-1677-v1-b8be17d5-1796339818415.jpeg</media:thumbnail><dc:creator>Jacob Kienlen</dc:creator></item>
+</channel></rss>
