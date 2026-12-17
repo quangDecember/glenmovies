@@ -22,11 +22,23 @@ echo "$destinations"
 
 simulator_id=$(printf "%s\n" "$destinations" \
   | grep "platform:iOS Simulator" \
-  | grep "name:iPhone" \
+  | grep -E "name:iPhone [0-9]" \
+  | grep -v "Duo" \
   | grep -v "placeholder" \
   | tail -n 1 \
   | sed -n 's/.*id:\([^,}]*\).*/\1/p' \
   | xargs || true)
+
+if [ -z "$simulator_id" ]; then
+  simulator_id=$(printf "%s\n" "$destinations" \
+    | grep "platform:iOS Simulator" \
+    | grep "name:iPhone" \
+    | grep -v "Duo" \
+    | grep -v "placeholder" \
+    | tail -n 1 \
+    | sed -n 's/.*id:\([^,}]*\).*/\1/p' \
+    | xargs || true)
+fi
 
 if [ -z "$simulator_id" ]; then
   simulator_id=$(printf "%s\n" "$destinations" \
@@ -42,8 +54,9 @@ if [ -z "$simulator_id" ]; then
   exit 1
 fi
 
+echo "Selected simulator ID: $simulator_id"
+xcrun simctl bootstatus "$simulator_id" -b
+
 if [ -n "${GITHUB_ENV:-}" ]; then
   echo "SIMULATOR_ID=$simulator_id" >> "$GITHUB_ENV"
 fi
-
-echo "Selected simulator ID: $simulator_id"

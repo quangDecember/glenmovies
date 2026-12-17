@@ -2,9 +2,9 @@ name: iOS starter workflow
 
 on:
   push:
-    branches: [ "main", "dev", "cicd" ]
+    branches: [ "main", "master", "dev", "cicd" ]
   pull_request:
-    branches: [ "main", "dev", "cicd" ]
+    branches: [ "main", "master", "dev", "cicd" ]
   workflow_dispatch:
 jobs:
   build:

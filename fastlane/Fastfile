@@ -19,12 +19,7 @@ platform :ios do
     devices = screenshot_devices
     UI.message("Capturing #{run} on #{devices.map { |device| device['name'] }.join(', ')}")
 
-    devices.each do |device|
-      sh("xcrun", "simctl", "bootstatus", device["udid"], "-b", log: false)
-      sh("xcrun", "simctl", "status_bar", device["udid"], "override", "--time", "9:41", "--dataNetwork", "wifi",
-         "--wifiMode", "active", "--wifiBars", "3", "--cellularMode", "active", "--cellularBars", "4",
-         "--batteryState", "charged", "--batteryLevel", "100")
-    end
+    devices.each { |device| prepare_simulator(device) }
 
     # Every demo runs even if one fails, so a single broken demo still leaves the others' screenshots.
     failed = SCREENSHOT_TESTS.reject do |scheme, test|
@@ -37,7 +32,30 @@ platform :ios do
     UI.user_error!("Screenshot tests failed for #{failed.join(', ')}") unless failed.empty?
     UI.success("Screenshots in fastlane/screenshots/#{run}")
   ensure
-    devices&.each { |device| sh("xcrun", "simctl", "status_bar", device["udid"], "clear", log: false) }
+    devices&.each do |device|
+      sh("xcrun", "simctl", "status_bar", device["udid"], "clear", log: false, error_callback: ->(_) {})
+    rescue StandardError
+      nil
+    end
+  end
+end
+
+def prepare_simulator(device)
+  udid = device["udid"]
+  attempts = 0
+  begin
+    attempts += 1
+    sh("xcrun", "simctl", "bootstatus", udid, "-b", log: false)
+    sh("xcrun", "simctl", "status_bar", udid, "override", "--time", "9:41", "--dataNetwork", "wifi",
+       "--wifiMode", "active", "--wifiBars", "3", "--cellularMode", "active", "--cellularBars", "4",
+       "--batteryState", "charged", "--batteryLevel", "100")
+  rescue FastlaneCore::Interface::FastlaneShellError => e
+    raise if attempts >= 2
+
+    UI.important("Simulator #{device['name']} (#{udid}) setup failed (#{e.message.lines.first&.strip}); rebooting and retrying...")
+    sh("xcrun", "simctl", "shutdown", udid, log: false, error_callback: ->(_) {})
+    sleep(2)
+    retry
   end
 end
 
